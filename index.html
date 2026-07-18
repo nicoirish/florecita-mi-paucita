@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para mi niña princesita c: 🌷</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blush-1: #fff5f7;
+    --blush-2: #ffe4ec;
+    --cream: #fffdf9;
+    --rose: #d6336c;
+    --rose-deep: #a61e4d;
+    --gold: #ffd43b;
+    --leaf: #51cf66;
+    --plum: #4a2545;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin:0;
+    min-height:100vh;
+    font-family: 'Nunito', sans-serif;
+    color: var(--plum);
+    background: linear-gradient(160deg, var(--blush-1) 0%, var(--blush-2) 100%);
+    overflow-x:hidden;
+  }
+
+  .petal-field{
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .drift{
+    position:absolute;
+    font-size: 22px;
+    opacity: 0.35;
+    animation: float 14s linear infinite;
+  }
+  .drift:nth-child(1){ left:8%;  animation-duration: 16s; animation-delay: 0s; }
+  .drift:nth-child(2){ left:80%; animation-duration: 19s; animation-delay: 2s; }
+  .drift:nth-child(3){ left:45%; animation-duration: 22s; animation-delay: 5s; }
+  .drift:nth-child(4){ left:65%; animation-duration: 17s; animation-delay: 8s; }
+
+  @keyframes float{
+    0%   { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.35; }
+    90%  { opacity: 0.35; }
+    100% { transform: translateY(-10vh) rotate(220deg); opacity: 0; }
+  }
+
+  .wrap{
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 32px 16px;
+  }
+
+  .card{
+    background: var(--cream);
+    border-radius: 28px;
+    padding: 34px 28px 30px;
+    max-width: 380px;
+    width: 100%;
+    text-align:center;
+    box-shadow: 0 18px 50px rgba(166, 30, 77, 0.16);
+    border: 1px solid rgba(214, 51, 108, 0.08);
+  }
+
+  h1{
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--rose-deep);
+    margin: 0 0 6px;
+  }
+
+  .sub{
+    font-size: 14.5px;
+    color: var(--plum);
+    opacity: 0.75;
+    margin: 0 0 24px;
+    line-height: 1.4;
+  }
+
+  .board{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    width: 246px;
+    margin: 0 auto;
+    padding: 10px;
+    background: linear-gradient(145deg, #f7e9ee, #fff);
+    border-radius: 16px;
+    box-shadow: inset 0 2px 6px rgba(166,30,77,0.08);
+  }
+
+  .slot{
+    width: 78px;
+    height: 78px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    cursor: pointer;
+    border-radius: 6px;
+    outline: 2px solid transparent;
+    transition: outline-color 0.15s ease, transform 0.12s ease;
+    background: #fbf2f5;
+  }
+
+  .slot:hover{ transform: scale(1.03); }
+
+  .slot.selected{
+    outline: 3px solid var(--rose);
+    transform: scale(1.05);
+  }
+
+  .board.solved .slot{
+    cursor: default;
+    transform: none !important;
+    outline-color: transparent;
+  }
+
+  .pixel{ width: 100%; height: 100%; }
+
+  .board.solved{
+    animation: bloom 0.6s ease;
+  }
+  @keyframes bloom{
+    0%{ transform: scale(1); }
+    40%{ transform: scale(1.06); }
+    100%{ transform: scale(1); }
+  }
+
+  .hint{
+    margin-top: 18px;
+    font-size: 13px;
+    color: var(--rose-deep);
+    opacity: 0.8;
+  }
+
+  button{
+    margin-top: 20px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--rose-deep);
+    background: transparent;
+    border: 1.5px solid rgba(214, 51, 108, 0.35);
+    border-radius: 999px;
+    padding: 9px 20px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  button:hover{
+    background: var(--rose);
+    color: #fff;
+    border-color: var(--rose);
+  }
+
+  /* Overlay message */
+  .overlay{
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(74, 37, 69, 0.35);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+  .overlay.show{
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .message-card{
+    background: var(--cream);
+    border-radius: 24px;
+    padding: 32px 26px;
+    max-width: 340px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(166,30,77,0.3);
+    transform: translateY(14px) scale(0.96);
+    transition: transform 0.4s ease;
+  }
+  .overlay.show .message-card{
+    transform: translateY(0) scale(1);
+  }
+
+  .message-card .big-emoji{
+    font-size: 40px;
+    margin-bottom: 10px;
+  }
+
+  .message-card h2{
+    font-family: 'Baloo 2', sans-serif;
+    color: var(--rose-deep);
+    font-size: 21px;
+    margin: 0 0 12px;
+  }
+
+  .message-card p{
+    font-size: 15px;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .hearts{
+    position: fixed;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .heart{
+    position: absolute;
+    bottom: -40px;
+    font-size: 20px;
+    animation: rise 3.2s ease-in forwards;
+  }
+  @keyframes rise{
+    0%{ transform: translateY(0) scale(0.8); opacity: 0; }
+    15%{ opacity: 1; }
+    100%{ transform: translateY(-100vh) scale(1.1); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="petal-field">
+  <span class="drift">🌸</span>
+  <span class="drift">🌷</span>
+  <span class="drift">🌸</span>
+  <span class="drift">🌷</span>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <h1>Para mi espositica divinitaa c:🌷</h1>
+    <p class="sub">Toca dos piecitas para intercambiarlas<br>y arma la florecita completa para recibirla mi pequeña bebita.</p>
+
+    <div class="board" id="board"></div>
+
+    <p class="hint" id="hint">Ninguna piecitaa está en su lugar todavía mi amorcito, revisaa bienn👀</p>
+    <button id="reset">🔀 Reordenar</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="message-card">
+    <div class="big-emoji">🌼💗</div>
+    <h2>¡Lo lograste!</h2>
+    <p>Esta florecita no es el único regalito que te tengo mi niña pollitoo...<br><br>mírame, que tengo algo para ti mi amorcito 💗.</p>
+  </div>
+</div>
+
+<div class="hearts" id="hearts"></div>
+
+<script>
+  // 9x9 pixel-art flower, split into a 3x3 grid of 3x3-pixel pieces
+  const FLOWER = [
+    "...DDD...",
+    "..DPPPD..",
+    ".DPYYYPD.",
+    "DPYYYYYPD",
+    "DPYYYYYPD",
+    ".DPYYYPD.",
+    "..DPPPD..",
+    "...GGG...",
+    "..gGGGg..",
+  ];
+
+  const COLORS = {
+    ".": "transparent",
+    "D": "#d6336c",
+    "P": "#ff8fab",
+    "Y": "#ffd43b",
+    "G": "#51cf66",
+    "g": "#2f9e44",
+  };
+
+  const N = 3; // 3x3 pieces, each 3x3 pixels
+  const boardEl = document.getElementById("board");
+  const hintEl = document.getElementById("hint");
+  const overlayEl = document.getElementById("overlay");
+  const heartsEl = document.getElementById("hearts");
+  const resetBtn = document.getElementById("reset");
+
+  let order = [];       // order[slotIndex] = pieceIndex currently shown there
+  let selected = null;
+  let solved = false;
+
+  function getPieceColors(pieceIdx){
+    const pr = Math.floor(pieceIdx / N);
+    const pc = pieceIdx % N;
+    const colors = [];
+    for(let r = 0; r < N; r++){
+      for(let c = 0; c < N; c++){
+        const ch = FLOWER[pr * N + r][pc * N + c];
+        colors.push(COLORS[ch]);
+      }
+    }
+    return colors;
+  }
+
+  function shuffledOrder(){
+    let arr = [...Array(9).keys()];
+    do{
+      for(let i = arr.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    } while(arr.every((v, i) => v === i));
+    return arr;
+  }
+
+  function render(){
+    boardEl.innerHTML = "";
+    boardEl.classList.toggle("solved", solved);
+    order.forEach((pieceIdx, slotIdx) => {
+      const slot = document.createElement("div");
+      slot.className = "slot" + (slotIdx === selected ? " selected" : "");
+      slot.dataset.slot = slotIdx;
+      getPieceColors(pieceIdx).forEach(color => {
+        const px = document.createElement("div");
+        px.className = "pixel";
+        px.style.background = color;
+        slot.appendChild(px);
+      });
+      if(!solved){
+        slot.addEventListener("click", () => onSlotClick(slotIdx));
+      }
+      boardEl.appendChild(slot);
+    });
+  }
+
+  function onSlotClick(i){
+    if(solved) return;
+    if(selected === null){
+      selected = i;
+    } else if(selected === i){
+      selected = null;
+    } else {
+      [order[selected], order[i]] = [order[i], order[selected]];
+      selected = null;
+      checkSolved();
+    }
+    render();
+    updateHint();
+  }
+
+  function updateHint(){
+    if(solved) return;
+    const correct = order.filter((v, i) => v === i).length;
+    if(correct === 0){
+      hintEl.textContent = "Ninguna pieza está en su lugar todavía 👀";
+    } else {
+      hintEl.textContent = correct + " de 9 piezas en su lugar mi niña linditaa 😘";
+    }
+  }
+
+  function checkSolved(){
+    if(order.every((v, i) => v === i)){
+      solved = true;
+      hintEl.textContent = "¡Lo lograste mi esposita linditaa! :DDDD 🌸";
+      setTimeout(showMessage, 500);
+      spawnHearts();
+    }
+  }
+
+  function showMessage(){
+    overlayEl.classList.add("show");
+  }
+
+  function spawnHearts(){
+    const emojis = ["💛","🌸","💗","🌷"];
+    for(let i = 0; i < 22; i++){
+      setTimeout(() => {
+        const h = document.createElement("span");
+        h.className = "heart";
+        h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        h.style.left = Math.random() * 100 + "%";
+        h.style.animationDuration = (2.6 + Math.random() * 1.6) + "s";
+        heartsEl.appendChild(h);
+        setTimeout(() => h.remove(), 4200);
+      }, i * 90);
+    }
+  }
+
+  function newGame(){
+    solved = false;
+    selected = null;
+    overlayEl.classList.remove("show");
+    order = shuffledOrder();
+    render();
+    updateHint();
+  }
+
+  resetBtn.addEventListener("click", newGame);
+  overlayEl.addEventListener("click", (e) => {
+    if(e.target === overlayEl) overlayEl.classList.remove("show");
+  });
+
+  newGame();
+</script>
+
+</body>
+</html>
